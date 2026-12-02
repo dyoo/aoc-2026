@@ -1,3 +1,4 @@
+use std::cmp::Reverse;
 use std::collections::HashMap;
 use std::error::Error;
 use std::io;
@@ -22,20 +23,19 @@ fn main() -> Result<(), Box<dyn Error>> {
     for num in numbers {
         *occurrences.entry(num).or_default() += 1;
     }
+    let mut occurrences: Vec<(u64, usize)> = occurrences.into_iter().collect();
+    if occurrences.len() < 3 {
+        return Err("Expected at least 3 distinct numbers".into());
+    }
 
-    // Now we sort them so we can easily find the most and least frequent.
-    let mut sorted_occurrences: Vec<(u64, usize)> = occurrences.into_iter().collect();
-    sorted_occurrences.sort_unstable_by_key(|&(num, count)| (count, num));
+    // Use quickselect so that we can compute the 3 most/least frequent items.
+    let key = |&(num, count): &(u64, usize)| Reverse((count, num));
+    occurrences.select_nth_unstable_by_key(2, key);
+    println!("Part 1: {}", key_product(&occurrences[..3]));
 
-    let (Some(most_frequent), Some(least_frequent)) = (
-        sorted_occurrences.last_chunk::<3>(),
-        sorted_occurrences.first_chunk::<3>(),
-    ) else {
-        return Err("expected at least 3 numbers".into());
-    };
-
-    println!("Part 1: {}", key_product(most_frequent));
-    println!("Part 2: {}", key_product(least_frequent));
+    let split = occurrences.len() - 3;
+    occurrences.select_nth_unstable_by_key(split, key);
+    println!("Part 2: {}", key_product(&occurrences[split..]));
 
     Ok(())
 }
