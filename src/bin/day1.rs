@@ -1,36 +1,41 @@
 use std::collections::HashMap;
 use std::error::Error;
 use std::io;
+use std::iter::Product;
+
+fn key_product<T1, T2>(entries: &[(T1, T2)]) -> T1
+where
+    T1: Copy + Product,
+{
+    entries.iter().map(|&(num, _)| num).product()
+}
 
 fn main() -> Result<(), Box<dyn Error>> {
-    // Iterator of numbers
+    // Iterator of numbers, ignoring any errors during read or parsing.
     let numbers = io::stdin()
         .lines()
-        .flat_map(|line| Ok::<u64, Box<dyn Error>>(line?.trim().parse::<u64>()?));
+        .filter_map(Result::ok)
+        .filter_map(|line| line.trim().parse::<u64>().ok());
 
     // Let's count the occurrences into a frequency table.
     let mut occurrences: HashMap<u64, usize> = HashMap::new();
     for num in numbers {
-        let count = occurrences.entry(num).or_insert(0);
-        *count += 1;
+        *occurrences.entry(num).or_default() += 1;
     }
 
-    // Now sort them so we can find the most and least frequent.
+    // Now we sort them so we can easily find the most and least frequent.
     let mut sorted_occurrences: Vec<(u64, usize)> = occurrences.into_iter().collect();
-    sorted_occurrences.sort_by(|a, b| a.1.cmp(&b.1));
-    sorted_occurrences.reverse();
+    sorted_occurrences.sort_unstable_by_key(|&(num, count)| (count, num));
 
-    let first_chunk = sorted_occurrences.first_chunk::<3>().ok_or("first chunk")?;
-    println!(
-        "Via chunks: {}",
-        first_chunk.iter().map(|item| item.0).product::<u64>()
-    );
+    let (Some(most_frequent), Some(least_frequent)) = (
+        sorted_occurrences.last_chunk::<3>(),
+        sorted_occurrences.first_chunk::<3>(),
+    ) else {
+        return Err("expected at least 3 numbers".into());
+    };
 
-    let last_chunk = sorted_occurrences.last_chunk::<3>().ok_or("last chunk")?;
-    println!(
-        "last: {}",
-        last_chunk.iter().map(|item| item.0).product::<u64>()
-    );
+    println!("Part 1: {}", key_product(most_frequent));
+    println!("Part 2: {}", key_product(least_frequent));
 
     Ok(())
 }
