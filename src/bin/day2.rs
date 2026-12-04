@@ -1,6 +1,6 @@
 use std::io;
 
-fn parse(content: &str) -> Vec<u32> {
+fn parse(content: &str) -> Vec<u8> {
     content
         .chars()
         .filter_map(|ch| match ch {
@@ -15,15 +15,14 @@ fn parse(content: &str) -> Vec<u32> {
         .collect()
 }
 
-fn compute_distance(instructions: &[u32]) -> u32 {
-    let mut distance = 0;
-    for n in instructions {
-        let n = *n;
-        let offset = distance % 6;
+fn compute_distance(instructions: &[u8]) -> u32 {
+    let mut distance: u32 = 0;
+    for &n in instructions {
+        let offset = (distance % 6) as u8;
         if offset < n {
-            distance += n - offset;
+            distance += (n - offset) as u32;
         } else {
-            distance += 6 + n - offset;
+            distance += (6 + n - offset) as u32;
         }
     }
     distance
@@ -53,7 +52,7 @@ fn test_ex3() {
     assert_eq!(compute_distance(&prog), 35);
 }
 
-fn compute_distance2(instructions: &[u32]) -> u32 {
+fn compute_distance2(instructions: &[u8]) -> u32 {
     let mut distance: u32 = 0;
 
     let mut instruction_count = [0u32; 6];
@@ -64,7 +63,7 @@ fn compute_distance2(instructions: &[u32]) -> u32 {
     }
 
     for _ in 0..instruction_len {
-        let offset = distance % 6;
+        let offset = (distance % 6) as u8;
 
         // scan backwards to see which instruction maximises distance.
         let mut best_n = offset;
@@ -78,9 +77,9 @@ fn compute_distance2(instructions: &[u32]) -> u32 {
         }
 
         if offset < best_n {
-            distance += best_n - offset;
+            distance += (best_n - offset) as u32;
         } else {
-            distance += 6 + best_n - offset;
+            distance += (6 + best_n - offset) as u32;
         }
     }
     distance
@@ -104,13 +103,12 @@ fn test_ex6() {
     assert_eq!(compute_distance2(&prog), 103);
 }
 
-fn main() {
-    let Ok(content) = io::read_to_string(io::stdin()) else {
-        println!("Could not read content");
-        return;
-    };
+fn main() -> io::Result<()> {
+    let content = io::read_to_string(io::stdin())?;
 
     let parsed = parse(&content);
     println!("Part 1: {}", compute_distance(&parsed));
     println!("Part 2: {}", compute_distance2(&parsed));
+
+    Ok(())
 }
