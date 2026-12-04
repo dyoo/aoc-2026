@@ -1,20 +1,18 @@
 use std::io;
 
 fn parse(content: &str) -> Vec<u32> {
-    let mut result = Vec::new();
-    for ch in content.chars() {
-        let n = match ch {
-            'r' => 0,
-            'o' => 1,
-            'y' => 2,
-            'g' => 3,
-            'b' => 4,
-            'v' => 5,
-            _ => continue,
-        };
-        result.push(n);
-    }
-    result
+    content
+        .chars()
+        .filter_map(|ch| match ch {
+            'r' => Some(0),
+            'o' => Some(1),
+            'y' => Some(2),
+            'g' => Some(3),
+            'b' => Some(4),
+            'v' => Some(5),
+            _ => None,
+        })
+        .collect()
 }
 
 fn compute_distance(instructions: &[u32]) -> u32 {
