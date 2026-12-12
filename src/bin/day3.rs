@@ -27,12 +27,6 @@ fn parse(line_source: impl IntoIterator<Item: AsRef<str>>) -> Grid {
     Grid { rows, trees }
 }
 
-#[test]
-fn test_parse() {
-    let parsed = parse(["abc", "def"]);
-    assert_eq!(parsed.rows, [(*b"abc").into(), (*b"def").into()].into(),);
-}
-
 impl Grid {
     fn count_squares(&self) -> usize {
         let mut count = 0;
@@ -112,111 +106,6 @@ impl Grid {
     }
 }
 
-#[test]
-fn test_count() {
-    let parsed = parse(
-        "#...#
-.....
-.....
-.....
-#...#"
-            .lines(),
-    );
-    assert_eq!(parsed.count_squares(), 1);
-}
-
-#[test]
-fn test_count_rotated1() {
-    let parsed = parse(
-        "#...#
-.....
-.....
-.....
-#...#"
-            .lines(),
-    );
-    assert_eq!(parsed.count_rotated(), 1);
-}
-
-#[test]
-fn test_count_rotated2() {
-    let parsed = parse(
-        ".#...
-....#
-.....
-#....
-...#.
-"
-        .lines(),
-    );
-    assert_eq!(parsed.count_rotated(), 1);
-}
-
-#[test]
-fn test_count_rotated3() {
-    let parsed = parse(
-        "..#..
-.....
-#...#
-.....
-..#.."
-            .lines(),
-    );
-    assert_eq!(parsed.count_rotated(), 1);
-}
-
-#[test]
-fn test_count_rotated4() {
-    let parsed = parse(
-        "#.###
-.##.#
-##.##
-.#.#.
-.##.#"
-            .lines(),
-    );
-    assert_eq!(parsed.count_rotated(), 5);
-}
-
-#[test]
-fn test_count_2() {
-    let parsed = parse(
-        "#.###
-.##.#
-##.##
-.#.#.
-.##.#"
-            .lines(),
-    );
-    assert_eq!(parsed.count_squares(), 1);
-}
-
-#[test]
-fn test_count_3() {
-    let parsed = parse(
-        "#.#.#
-.....
-#.#.#
-.....
-#.#.#"
-            .lines(),
-    );
-    assert_eq!(parsed.count_squares(), 5);
-}
-
-#[test]
-fn test_count_4() {
-    let parsed = parse(
-        "#####
-#####
-#####
-#####
-#####"
-            .lines(),
-    );
-    assert_eq!(parsed.count_squares(), 30);
-}
-
 fn main() {
     let grid = parse(io::stdin().lines().enumerate().filter_map(|(i, result)| {
         result
@@ -226,4 +115,120 @@ fn main() {
 
     println!("Part 1: {}", grid.count_squares());
     println!("Part 2: {}", grid.count_rotated());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_parse() {
+        let parsed = parse(["abc", "def"]);
+        assert_eq!(parsed.rows, [(*b"abc").into(), (*b"def").into()].into());
+    }
+
+    #[test]
+    fn test_count() {
+        let parsed = parse(
+            "#...#
+.....
+.....
+.....
+#...#"
+                .lines(),
+        );
+        assert_eq!(parsed.count_squares(), 1);
+    }
+
+    #[test]
+    fn test_count_rotated1() {
+        let parsed = parse(
+            "#...#
+.....
+.....
+.....
+#...#"
+                .lines(),
+        );
+        assert_eq!(parsed.count_rotated(), 1);
+    }
+
+    #[test]
+    fn test_count_rotated2() {
+        let parsed = parse(
+            ".#...
+....#
+.....
+#....
+...#.
+"
+            .lines(),
+        );
+        assert_eq!(parsed.count_rotated(), 1);
+    }
+
+    #[test]
+    fn test_count_rotated3() {
+        let parsed = parse(
+            "..#..
+.....
+#...#
+.....
+..#.."
+                .lines(),
+        );
+        assert_eq!(parsed.count_rotated(), 1);
+    }
+
+    #[test]
+    fn test_count_rotated4() {
+        let parsed = parse(
+            "#.###
+.##.#
+##.##
+.#.#.
+.##.#"
+                .lines(),
+        );
+        assert_eq!(parsed.count_rotated(), 5);
+    }
+
+    #[test]
+    fn test_count_2() {
+        let parsed = parse(
+            "#.###
+.##.#
+##.##
+.#.#.
+.##.#"
+                .lines(),
+        );
+        assert_eq!(parsed.count_squares(), 1);
+    }
+
+    #[test]
+    fn test_count_3() {
+        let parsed = parse(
+            "#.#.#
+.....
+#.#.#
+.....
+#.#.#"
+                .lines(),
+        );
+        assert_eq!(parsed.count_squares(), 5);
+    }
+
+    #[test]
+    fn test_count_4() {
+        let parsed = parse(
+            "#####
+#####
+#####
+#####
+#####"
+                .lines(),
+        );
+        assert_eq!(parsed.count_squares(), 30);
+    }
 }
