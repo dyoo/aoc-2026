@@ -25,14 +25,10 @@ impl Color {
 
     // Try to unify color with self.
     pub fn unify(self, other: Self) -> Option<Self> {
-        if self == Color::Question {
-            Some(other)
-        } else if other == Color::Question {
-            Some(self)
-        } else if self == other {
-            Some(self)
-        } else {
-            None
+        match (self, other) {
+            (Color::Question, c) | (c, Color::Question) => Some(c),
+            (a, b) if a == b => Some(a),
+            _ => None,
         }
     }
 
@@ -64,7 +60,7 @@ trait FindMinimum {
 impl<T: AsRef<[Color]>> FindMinimum for T {
     fn find_minimum(&self) -> usize {
         let colors = self.as_ref();
-        'outer: for candidate_size in 1..=colors.len() {
+        'outer: for candidate_size in 1..colors.len() {
             let mut unified = vec![Color::Question; candidate_size];
             for j in 0..colors.len() {
                 let unified_color = unified[j % candidate_size];
