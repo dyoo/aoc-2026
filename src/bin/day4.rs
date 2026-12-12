@@ -57,7 +57,7 @@ trait FindMinimum {
     fn find_minimum(&self) -> usize;
 }
 
-impl<T: AsRef<[Color]>> FindMinimum for T {
+impl<T: AsRef<[Color]> + ?Sized> FindMinimum for T {
     fn find_minimum(&self) -> usize {
         let colors = self.as_ref();
         'outer: for candidate_size in 1..colors.len() {
