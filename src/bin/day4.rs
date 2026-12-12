@@ -80,6 +80,11 @@ fn part_1(colors: &[Box<[Color]>]) -> usize {
     colors.iter().map(FindMinimum::find_minimum).sum()
 }
 
+fn part_2(colors: &[Box<[Color]>]) -> usize {
+    let all_colors: Box<[Color]> = colors.iter().flat_map(|c| c.into_iter()).copied().collect();
+    all_colors.find_minimum()
+}
+
 fn main() {
     let lines: Vec<Box<[Color]>> = stdin()
         .lines()
@@ -88,6 +93,7 @@ fn main() {
         .collect();
 
     println!("Part 1: {}", part_1(&lines));
+    println!("Part 2: {}", part_2(&lines));
 }
 
 #[cfg(test)]
@@ -102,5 +108,16 @@ mod tests {
         assert_eq!(parse_line("??bg?v??").find_minimum(), 4);
         assert_eq!(parse_line("??b?????").find_minimum(), 1);
         assert_eq!(parse_line("???").find_minimum(), 1);
+    }
+
+    #[test]
+    fn test_part_2() {
+        assert_eq!(
+            part_2(&[
+                parse_line("rro???g?g?????r???????g??"),
+                parse_line("?yy?v?o???vb?g???y??v?or????r?o????????r??v?r"),
+            ]),
+            16
+        );
     }
 }
