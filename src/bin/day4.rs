@@ -81,8 +81,7 @@ fn part_1(colors: &[Box<[Color]>]) -> usize {
 }
 
 fn part_2(colors: &[Box<[Color]>]) -> usize {
-    let all_colors: Box<[Color]> = colors.iter().flat_map(|c| c.into_iter()).copied().collect();
-    all_colors.find_minimum()
+    colors.concat().find_minimum()
 }
 
 fn main() {
